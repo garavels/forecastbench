@@ -40,3 +40,5 @@ env/
 
 # Runs directory
 runs/
+
+data/
