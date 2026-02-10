@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forecastbench"
+version = "0.1.0"
+description = "Phase 0 benchmark contract for single-shot forecasting"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2",
+  "typer>=0.12",
+  "pandas>=2",
+  "pyarrow>=14",
+  "numpy>=1.26",
+  "orjson>=3.10",
+  "rich>=13",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "ruff>=0.5",
+  "black>=24",
+]
+
+[project.scripts]
+forecastbench = "forecastbench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["forecastbench*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]

@@ -1,0 +1,1 @@
+{"benchmark_hash":"eb12360c5343e005b001f9ef3b598939faa4fac21cdecf2c1480576f22393732","command":"ingest","inputs":{"source":"demo"},"outputs":{"out":"/var/folders/yt/tw36rldj4vj59zcpt_d9sjww0000gn/T/tmp.QebWHmDujf/data/processed/demo.parquet"},"timestamp":"2026-02-10T19:50:03.976070+00:00"}
