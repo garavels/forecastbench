@@ -92,3 +92,44 @@ def test_run_manifold_bets_writes_blocker_when_probability_field_missing(tmp_pat
         {"question_id": "m1", "n_unique_bettors": 1},
         {"question_id": "m2", "n_unique_bettors": 1},
     ]
+
+
+def test_run_manifold_bets_respects_default_max_records_cap(tmp_path: Path) -> None:
+    questions_path = tmp_path / "questions.parquet"
+    pd.DataFrame({"id": ["m1"]}).to_parquet(questions_path, index=False)
+
+    raw_bets_path = tmp_path / "bets.jsonl"
+    lines = [
+        (
+            '{"contractId":"m1","userId":"u%d","createdTime":%d,"probAfter":0.42}'
+            % (idx, idx)
+        )
+        for idx in range(10_005)
+    ]
+    raw_bets_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    out_dir = tmp_path / "processed"
+    result = run_manifold_bets_ingestion(
+        raw=raw_bets_path,
+        questions_path=questions_path,
+        out_dir=out_dir,
+    )
+
+    counts_df = pd.read_parquet(result.bettor_counts_path)
+    assert counts_df.to_dict(orient="records") == [
+        {"question_id": "m1", "n_unique_bettors": 10_000}
+    ]
+
+    assert result.prob_timelines_path is not None
+    timeline_df = pd.read_parquet(result.prob_timelines_path)
+    assert len(timeline_df) == 10_000
+    assert timeline_df.iloc[0].to_dict() == {
+        "question_id": "m1",
+        "t_ms": 0,
+        "p_market": 0.42,
+    }
+    assert timeline_df.iloc[-1].to_dict() == {
+        "question_id": "m1",
+        "t_ms": 9_999,
+        "p_market": 0.42,
+    }

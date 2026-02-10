@@ -36,6 +36,15 @@ def parse_args() -> argparse.Namespace:
             "prob_timelines.parquet when possible)."
         ),
     )
+    parser.add_argument(
+        "--max_records",
+        type=int,
+        default=10_000,
+        help=(
+            "Maximum number of parsed bet records to process (default: 10000). "
+            "This avoids scanning full multi-GB dumps."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -45,6 +54,7 @@ def main() -> None:
         raw=args.raw,
         questions_path=args.questions,
         out_dir=args.out,
+        max_records=args.max_records,
     )
 
     timeline_text = str(result.prob_timelines_path) if result.prob_timelines_path else "MISSING"

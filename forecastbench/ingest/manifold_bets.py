@@ -12,7 +12,7 @@ from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from itertools import chain
+from itertools import chain, islice
 from pathlib import Path
 from typing import Any
 
@@ -483,12 +483,18 @@ def run_manifold_bets_ingestion(
     questions_path: Path,
     out_dir: Path,
     *,
+    max_records: int | None = 10_000,
     blocker_path: Path = Path("docs/probability_source_blocker.md"),
     logger: logging.Logger | None = None,
 ) -> BetsIngestionResult:
+    if max_records is not None and max_records <= 0:
+        raise ValueError("max_records must be positive when provided")
+
     input_files = discover_bet_files(raw)
     question_ids = load_question_ids(questions_path)
     records = chain.from_iterable(iter_bet_records(path) for path in input_files)
+    if max_records is not None:
+        records = islice(records, max_records)
 
     bettor_counts, timelines, counts, prob_field_seen = ingest_manifold_bets(
         records=records,
@@ -522,6 +528,7 @@ def run_manifold_bets_ingestion(
             "files": [str(path) for path in input_files],
             "questions": str(questions_path),
             "question_ids": len(question_ids),
+            "max_records": max_records,
         },
         "counts": {
             **counts,
